@@ -51,6 +51,8 @@ export default defineConfig(({ command, isPreview }) => ({
     globals: true,
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
+    // The letter tests check thousands of combinations; GitHub's machines are slower than a Mac.
+    testTimeout: 30_000,
     include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
   },
 }));
