@@ -3,11 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { BackButton, BackLink } from '../components/BackLink';
 import { addReceipt, type PurchaseInput, type ReceiptInput } from '../db/repo';
 import { db } from '../db/db';
+import { useLearned } from '../db/hooks';
+import { rememberCorrections } from '../learning/corrections';
+import { buildReadingReport, listCorrections, snapshot } from '../learning/report';
+import { ReadingReport } from '../components/ReadingReport';
 import { toIsoDate } from '../rules/deadline';
 import { OUT_OF_SCOPE } from '../rules/scope';
 import { ruleBasedReceiptParser } from '../parsers/receiptParser';
 import type { ParsedReceipt } from '../parsers/types';
-import { newItemDraft } from './receipt/draft';
+import { draftToInput, newItemDraft } from './receipt/draft';
 import { parsedToDraft, type ReviewDraft } from './receipt/fromParsed';
 import { OcrText, PickLines, ReadingProgress, ReceiptImage } from './receipt/PhotoReceipt';
 import { ReceiptForm } from './receipt/ReceiptForm';
@@ -25,7 +29,8 @@ type Step =
       total: number | null;
       /** The text OCR read, shown so the user can check it (null for manual entry). */
       rawText: string | null;
-    };
+    }
+  | { kind: 'saved'; corrections: string[]; report: string; to: string };
 
 const MANUAL: Step = {
   kind: 'review',
@@ -39,6 +44,8 @@ const MANUAL: Step = {
     },
     items: [newItemDraft()],
     uncertain: new Set(),
+    readStoreName: null,
+    read: null,
   },
   image: null,
   total: null,
@@ -51,6 +58,7 @@ export function AddReceiptScreen() {
   // Each photo gets a run number. Going back or picking another photo starts a new run, and
   // results from an old run are ignored (so "Avbryt" really cancels).
   const run = useRef(0);
+  const learned = useLearned();
 
   // Start loading the OCR in the background while the user finds the receipt.
   useEffect(() => {
@@ -98,7 +106,12 @@ export function AddReceiptScreen() {
     if (parsed.items.length > 1) {
       setStep({ kind: 'pick', parsed, image });
     } else {
-      const draft = parsedToDraft(parsed, parsed.items.length === 1 ? [0] : []);
+      const draft = parsedToDraft(
+        parsed,
+        parsed.items.length === 1 ? [0] : [],
+        new Date(),
+        learned,
+      );
       setStep({ kind: 'review', draft, image, total: parsed.total.value, rawText: parsed.rawText });
     }
   }
@@ -106,9 +119,9 @@ export function AddReceiptScreen() {
   async function save(
     receipt: ReceiptInput,
     items: PurchaseInput[],
-    image: Blob | null,
-    total: number | null,
+    review: Extract<Step, { kind: 'review' }>,
   ) {
+    const { image, total, draft, rawText } = review;
     const receiptId = await addReceipt(
       {
         ...receipt,
@@ -120,11 +133,35 @@ export function AddReceiptScreen() {
     );
     const saved = await db.purchases.where('receiptId').equals(receiptId).toArray();
     const only = saved.length === 1 ? saved[0] : undefined;
-    navigate(only?.id !== undefined ? `/vare/${only.id}` : '/', { replace: true });
+    const to = only?.id !== undefined ? `/vare/${only.id}` : '/';
+
+    // Learning must never stop the receipt from being saved.
+    await rememberCorrections({
+      items,
+      readStoreName: draft.readStoreName,
+      savedStoreName: receipt.storeName,
+    }).catch((err: unknown) => console.error(err));
+
+    // Offer an error report only if the user changed what was shown (remembered corrections
+    // that were already applied don't count). The report compares with what OCR read.
+    const after = snapshot(receipt, items);
+    const shownInput = draftToInput(draft.receipt, draft.items);
+    const shown = snapshot(shownInput.receipt, shownInput.items);
+    if (rawText !== null && draft.read && listCorrections(shown, after).length > 0) {
+      const corrections = listCorrections(draft.read, after);
+      setStep({
+        kind: 'saved',
+        corrections,
+        report: buildReadingReport({ rawText, corrections }),
+        to,
+      });
+      return;
+    }
+    navigate(to, { replace: true });
   }
 
   const back =
-    step.kind === 'choose' ? (
+    step.kind === 'saved' ? null : step.kind === 'choose' ? (
       <BackLink to="/" label="Avbryt" />
     ) : (
       <BackButton label="Tilbake" onClick={backToChoice} />
@@ -133,7 +170,7 @@ export function AddReceiptScreen() {
   return (
     <main className="screen">
       {back}
-      <h2>Legg til kvittering</h2>
+      {step.kind !== 'saved' && <h2>Legg til kvittering</h2>}
 
       {step.kind === 'choose' && <Choose onFile={handleFile} onManual={() => setStep(MANUAL)} />}
 
@@ -189,7 +226,7 @@ export function AddReceiptScreen() {
           onDone={(picked) =>
             setStep({
               kind: 'review',
-              draft: parsedToDraft(step.parsed, picked),
+              draft: parsedToDraft(step.parsed, picked, new Date(), learned),
               image: step.image,
               total: step.parsed.total.value,
               rawText: step.parsed.rawText,
@@ -220,9 +257,17 @@ export function AddReceiptScreen() {
             uncertain={step.draft.uncertain}
             allowMultipleItems
             submitLabel="Lagre"
-            onSubmit={(receipt, items) => save(receipt, items, step.image, step.total)}
+            onSubmit={(receipt, items) => save(receipt, items, step)}
           />
         </>
+      )}
+
+      {step.kind === 'saved' && (
+        <ReadingReport
+          corrections={step.corrections}
+          report={step.report}
+          onDone={() => navigate(step.to, { replace: true })}
+        />
       )}
 
       {step.kind === 'choose' && (

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { computeDeadline, type DeadlineResult } from '../rules/deadline';
 import { latestComplaint, latestStoreReply } from './complaints';
+import { countLearned, EMPTY_LEARNED, loadLearned, type Learned } from '../learning/corrections';
 import {
   db,
   DEFAULT_SETTINGS,
@@ -94,4 +95,14 @@ export function useLatestComplaint(
   purchaseId: number,
 ): (Complaint & { id: number }) | null | undefined {
   return useLiveQuery(() => latestComplaint(purchaseId), [purchaseId]);
+}
+
+/** Corrections remembered on this phone. Empty while loading. */
+export function useLearned(): Learned {
+  return useLiveQuery(() => loadLearned(db)) ?? EMPTY_LEARNED;
+}
+
+/** How many corrections are remembered (for Innstillinger). */
+export function useLearnedCount(): number | undefined {
+  return useLiveQuery(() => countLearned(db));
 }

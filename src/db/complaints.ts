@@ -98,6 +98,8 @@ export type StoreReplyInput = {
   rawText: string;
   image?: Blob | null;
   reasonCodes: ReasonCode[];
+  /** What the classifier found before the user confirmed or changed it. */
+  detectedReasonCodes?: ReasonCode[];
   feeAgreed?: boolean | null;
   verdict: AssessmentLevel;
   ruleIds: RuleId[];

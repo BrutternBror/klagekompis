@@ -6,13 +6,16 @@ import {
   type StoredImage,
   type Complaint,
   type KlagekompisDb,
+  type LearnedItem,
+  type LearnedStore,
   type Purchase,
   type Receipt,
   type StoreReply,
 } from './db';
 
 export const BACKUP_FORMAT = 'klagekompis-backup';
-export const BACKUP_VERSION = 1;
+/** Version 2 added the remembered corrections; version 1 files can still be imported. */
+export const BACKUP_VERSION = 2;
 
 /** A blob stored as a data URL ("data:image/jpeg;base64,…"), so the backup is plain JSON. */
 type EncodedBlob = string | null;
@@ -28,6 +31,8 @@ export type BackupFile = {
   complaints: Complaint[];
   storeReplies: WithEncodedImage<StoreReply>[];
   settings: AppSettings[];
+  learnedItems?: LearnedItem[];
+  learnedStores?: LearnedStore[];
 };
 
 async function blobToDataUrl(image: StoredImage | null): Promise<EncodedBlob> {
@@ -56,13 +61,16 @@ function dataUrlToImage(value: EncodedBlob): StoredImage | null {
 export class BackupError extends Error {}
 
 export async function exportBackup(database: KlagekompisDb = defaultDb): Promise<BackupFile> {
-  const [receipts, purchases, complaints, storeReplies, settings] = await Promise.all([
-    database.receipts.toArray(),
-    database.purchases.toArray(),
-    database.complaints.toArray(),
-    database.storeReplies.toArray(),
-    database.settings.toArray(),
-  ]);
+  const [receipts, purchases, complaints, storeReplies, settings, learnedItems, learnedStores] =
+    await Promise.all([
+      database.receipts.toArray(),
+      database.purchases.toArray(),
+      database.complaints.toArray(),
+      database.storeReplies.toArray(),
+      database.settings.toArray(),
+      database.learnedItems.toArray(),
+      database.learnedStores.toArray(),
+    ]);
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
@@ -76,6 +84,8 @@ export async function exportBackup(database: KlagekompisDb = defaultDb): Promise
       storeReplies.map(async (r) => ({ ...r, imageBlob: await blobToDataUrl(r.imageBlob) })),
     ),
     settings,
+    learnedItems,
+    learnedStores,
   };
 }
 
@@ -110,6 +120,20 @@ export function validateBackup(data: unknown): BackupFile {
       throw new BackupError('Sikkerhetskopien inneholder en kvittering som ikke kan leses.');
     }
   }
+  for (const key of ['learnedItems', 'learnedStores'] as const) {
+    if (data[key] !== undefined && !Array.isArray(data[key])) {
+      throw new BackupError('Sikkerhetskopien er ufullstendig.');
+    }
+  }
+  for (const x of (data.learnedItems as unknown[] | undefined) ?? []) {
+    if (
+      !isObject(x) ||
+      typeof x.key !== 'string' ||
+      !(CATEGORY_IDS as readonly unknown[]).includes(x.category)
+    ) {
+      throw new BackupError('Sikkerhetskopien inneholder en rettelse som ikke kan leses.');
+    }
+  }
   return data as unknown as BackupFile;
 }
 
@@ -127,24 +151,16 @@ export async function importBackup(
     ...r,
     imageBlob: dataUrlToImage(r.imageBlob),
   }));
-  await database.transaction(
-    'rw',
-    [
-      database.receipts,
-      database.purchases,
-      database.complaints,
-      database.storeReplies,
-      database.settings,
-    ],
-    async () => {
-      await Promise.all(database.tables.map((t) => t.clear()));
-      await database.receipts.bulkAdd(receipts);
-      await database.purchases.bulkAdd(backup.purchases);
-      await database.complaints.bulkAdd(backup.complaints);
-      await database.storeReplies.bulkAdd(storeReplies);
-      await database.settings.bulkAdd(backup.settings);
-    },
-  );
+  await database.transaction('rw', database.tables, async () => {
+    await Promise.all(database.tables.map((t) => t.clear()));
+    await database.receipts.bulkAdd(receipts);
+    await database.purchases.bulkAdd(backup.purchases);
+    await database.complaints.bulkAdd(backup.complaints);
+    await database.storeReplies.bulkAdd(storeReplies);
+    await database.settings.bulkAdd(backup.settings);
+    await database.learnedItems.bulkAdd(backup.learnedItems ?? []);
+    await database.learnedStores.bulkAdd(backup.learnedStores ?? []);
+  });
   return { receipts: receipts.length, purchases: backup.purchases.length };
 }
 

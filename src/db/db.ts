@@ -77,6 +77,8 @@ export type StoreReply = {
   rawText: string;
   imageBlob: StoredImage | null;
   reasonCodes: ReasonCode[];
+  /** What the app read before the user confirmed or changed it (for error reports). */
+  detectedReasonCodes?: ReasonCode[];
   /** For a fee: did the user accept it in advance? null = doesn't know. */
   feeAgreed?: boolean | null;
   confirmedByUser: boolean;
@@ -84,6 +86,27 @@ export type StoreReply = {
   ruleIds: RuleId[];
   suggestedReply: string | null;
   createdAt: string;
+};
+
+/**
+ * A category the user picked for an item name, remembered on this phone so the same name gets
+ * the same category next time. Key: the normalized item name.
+ */
+export type LearnedItem = {
+  key: string;
+  category: CategoryId;
+  pronoun: Pronoun;
+  updatedAt: string;
+};
+
+/**
+ * A store name the user corrected after a photo, e.g. "POLWER" → "Power". Key: the normalized
+ * text OCR read.
+ */
+export type LearnedStore = {
+  key: string;
+  storeName: string;
+  updatedAt: string;
 };
 
 export type AppSettings = {
@@ -113,6 +136,8 @@ export class KlagekompisDb extends Dexie {
   complaints!: EntityTable<Complaint, 'id'>;
   storeReplies!: EntityTable<StoreReply, 'id'>;
   settings!: EntityTable<AppSettings, 'key'>;
+  learnedItems!: EntityTable<LearnedItem, 'key'>;
+  learnedStores!: EntityTable<LearnedStore, 'key'>;
 
   constructor(name = 'klagekompis') {
     super(name);
@@ -124,6 +149,7 @@ export class KlagekompisDb extends Dexie {
       storeReplies: '++id, complaintId',
       settings: 'key',
     });
+    this.version(3).stores({ learnedItems: 'key', learnedStores: 'key' });
   }
 }
 

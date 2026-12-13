@@ -126,6 +126,13 @@ export function VerdictScreen() {
         context={[
           `Vare: ${view.purchase.name} (${view.purchase.category})`,
           `Butikken sier: ${reply.reasonCodes.join(', ')}`,
+          ...(reply.detectedReasonCodes &&
+          reply.detectedReasonCodes.join() !== reply.reasonCodes.join()
+            ? [
+                `Appen leste først: ${reply.detectedReasonCodes.join(', ') || '(ingenting)'}`,
+                `Svaret fra butikken:\n${reply.rawText.trim().slice(0, 800)}`,
+              ]
+            : []),
           `Vurdering: ${LEVEL_LABELS[assessment.level]}`,
         ].join('\n')}
       />

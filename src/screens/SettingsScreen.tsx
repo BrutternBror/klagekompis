@@ -2,7 +2,8 @@ import { useId, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BackLink } from '../components/BackLink';
 import { ChevronRight } from '../components/Icons';
-import { useSettings } from '../db/hooks';
+import { useLearnedCount, useSettings } from '../db/hooks';
+import { forgetCorrections } from '../learning/corrections';
 import { updateSettings } from '../db/repo';
 import {
   BackupError,
@@ -165,6 +166,8 @@ export function SettingsScreen() {
         )}
       </div>
 
+      <LearnedCorrections />
+
       <h3 className="section-title">Om appen</h3>
       <div className="group">
         {[
@@ -192,6 +195,35 @@ export function SettingsScreen() {
         </button>
       </div>
     </main>
+  );
+}
+
+/** Corrections remembered on this phone, with a way to forget them. Hidden when there are none. */
+function LearnedCorrections() {
+  const count = useLearnedCount();
+  if (!count) return null;
+  return (
+    <>
+      <h3 className="section-title">Rettelser</h3>
+      <div className="card">
+        <p>
+          Appen husker {count} {count === 1 ? 'rettelse' : 'rettelser'} du har gjort, for eksempel
+          type vare eller et butikknavn som ble lest feil. De brukes neste gang, og ligger bare på
+          denne telefonen.
+        </p>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            if (window.confirm('Vil du at appen skal glemme rettelsene dine?')) {
+              void forgetCorrections();
+            }
+          }}
+        >
+          Glem rettelsene
+        </button>
+      </div>
+    </>
   );
 }
 

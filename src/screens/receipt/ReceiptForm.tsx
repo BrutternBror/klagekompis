@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CATEGORIES, CATEGORY_IDS } from '../../rules/categories';
-import { suggestCategory } from '../../rules/categoryKeywords';
+import { suggestWithLearning } from '../../learning/corrections';
+import { useLearned } from '../../db/hooks';
 import { computeDeadline, toIsoDate } from '../../rules/deadline';
 import type { Pronoun } from '../../rules/types';
 import { formatDateNo, parseNok } from '../../lib/format';
@@ -53,6 +54,7 @@ export function ReceiptForm({
     OPTIONAL_FIELDS.some((f) => initialReceipt[f].trim() !== ''),
   );
   const uid = useId();
+  const learned = useLearned();
   const todayIso = toIsoDate(new Date());
   // Uncertain fields, keyed by item key (not index) so removing an item keeps the marks right.
   const [unsure, setUnsure] = useState<Set<string>>(() => {
@@ -86,7 +88,7 @@ export function ReceiptForm({
         if (item.key !== key) return item;
         const next = { ...item, ...patch };
         if (patch.name !== undefined) {
-          const suggestion = suggestCategory(patch.name);
+          const suggestion = suggestWithLearning(patch.name, learned);
           if (!next.categoryTouched) next.category = suggestion.category;
           if (!next.pronounTouched) next.pronoun = suggestion.pronoun;
         }

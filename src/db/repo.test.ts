@@ -122,6 +122,23 @@ describe('backup', () => {
     expect((await getSettings(db)).name).toBe('Kari');
   });
 
+  it('keeps remembered corrections, and still reads backups from before they existed', async () => {
+    await db.learnedStores.put({ key: 'polwer', storeName: 'Power', updatedAt: 'x' });
+    await db.learnedItems.put({ key: 'botte', category: 'other', pronoun: 'den', updatedAt: 'x' });
+    const backup = JSON.parse(JSON.stringify(await exportBackup(db)));
+    await deleteAllData(db);
+    expect(await db.learnedStores.count()).toBe(0);
+    await importBackup(backup, db);
+    expect((await db.learnedStores.get('polwer'))?.storeName).toBe('Power');
+    expect(await db.learnedItems.count()).toBe(1);
+
+    const old = { ...backup, version: 1 };
+    delete old.learnedItems;
+    delete old.learnedStores;
+    await importBackup(old, db);
+    expect(await db.learnedStores.count()).toBe(0);
+  });
+
   it('import replaces existing data', async () => {
     const empty = JSON.parse(JSON.stringify(await exportBackup(db)));
     await addReceipt(receipt, [{ name: 'TV', category: 'tv', pronoun: 'den', price: 1 }], db);

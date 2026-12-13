@@ -103,6 +103,7 @@ export function ReplyScreen() {
       rawText: text,
       image,
       reasonCodes,
+      detectedReasonCodes: result?.reasonCodes ?? [],
       feeAgreed,
       verdict: assessment.level,
       ruleIds: assessment.ruleIds,

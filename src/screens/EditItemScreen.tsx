@@ -4,6 +4,7 @@ import { usePurchase } from '../db/hooks';
 import { updateReceiptAndPurchase } from '../db/repo';
 import { newItemDraft } from './receipt/draft';
 import { ReceiptForm } from './receipt/ReceiptForm';
+import { rememberCorrections } from '../learning/corrections';
 
 export function EditItemScreen() {
   const { id } = useParams();
@@ -61,6 +62,7 @@ export function EditItemScreen() {
               id: purchase.id,
             },
           );
+          await rememberCorrections({ items: [item] }).catch((err: unknown) => console.error(err));
           navigate(`/vare/${purchase.id}`, { replace: true });
         }}
       />
