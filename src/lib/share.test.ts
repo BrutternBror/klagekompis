@@ -14,7 +14,7 @@ describe('mailtoLink', () => {
 
   it('can include a recipient', () => {
     expect(mailtoLink('A', 'B', 'kundeservice@butikk.no').href).toMatch(
-      /^mailto:kundeservice%40butikk\.no\?/,
+      /^mailto:kundeservice@butikk\.no\?/,
     );
   });
 

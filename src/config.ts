@@ -1,5 +1,5 @@
 /**
- * Address for «Meld fra om feil». Empty = the link is hidden.
- * Set it to a public address made for this (e.g. feil@klagekompis.no), not a private one.
+ * Address for «Meld fra om feil» and error reports. Empty = the links are hidden.
+ * A public address made for this, not a private one.
  */
-export const FEEDBACK_EMAIL = '';
+export const FEEDBACK_EMAIL = 'klagekompis@gmail.com';

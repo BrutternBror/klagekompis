@@ -77,9 +77,14 @@ export function ReadingReport({
           </div>
         </details>
         {FEEDBACK_EMAIL ? (
-          <button type="button" className="btn" onClick={() => void send()}>
-            Send feilrapport
-          </button>
+          <>
+            <button type="button" className="btn" onClick={() => void send()}>
+              Send feilrapport
+            </button>
+            <button type="button" className="text-button" onClick={() => void copy()}>
+              Kopier i stedet
+            </button>
+          </>
         ) : (
           <button type="button" className="btn" onClick={() => void copy()}>
             Kopier feilrapport
@@ -88,7 +93,7 @@ export function ReadingReport({
         <p className="small muted" role="status">
           {status === 'copied' &&
             (FEEDBACK_EMAIL
-              ? 'Rapporten er kopiert. Lim den inn i e-posten.'
+              ? `Rapporten er kopiert. Lim den inn i en e-post til ${FEEDBACK_EMAIL}.`
               : 'Rapporten er kopiert. Send den til den som ga deg appen, for eksempel på SMS.')}
           {status === 'copy_failed' &&
             'Vi fikk ikke kopiert. Åpne «Se hva rapporten inneholder» og kopier teksten der.'}

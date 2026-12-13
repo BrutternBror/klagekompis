@@ -14,7 +14,9 @@ export type MailLink = {
 /** Builds a mailto: link with subject and body. Line breaks become CRLF, as RFC 6068 wants. */
 export function mailtoLink(subject: string, body: string, to = ''): MailLink {
   const enc = (s: string) => encodeURIComponent(s.replace(/\r?\n/g, '\r\n'));
-  const base = `mailto:${encodeURIComponent(to.trim())}?subject=${enc(subject)}`;
+  // Keep "@" readable: some mail apps don't decode "%40" in the address.
+  const address = encodeURIComponent(to.trim()).replace(/%40/g, '@');
+  const base = `mailto:${address}?subject=${enc(subject)}`;
   const full = `${base}&body=${enc(body)}`;
   return full.length <= MAILTO_MAX_LENGTH
     ? { href: full, includesBody: true }

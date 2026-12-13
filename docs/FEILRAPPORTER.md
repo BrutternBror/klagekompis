@@ -20,8 +20,7 @@ Har brukeren rettet noe etter å ha lest en kvittering fra bilde, spør appen et
 
 Brukeren ser rapporten før den sendes, og sender den selv.
 
-- **Uten e-postadresse** (slik det er nå): brukeren trykker «Kopier feilrapport» og sender teksten til deg, for eksempel på SMS.
-- **Med e-postadresse:** sett `FEEDBACK_EMAIL` i `src/config.ts`. Da åpner «Send feilrapport» e-postappen med rapporten ferdig utfylt.
+Rapportene kommer til **klagekompis@gmail.com** (satt i `src/config.ts`). «Send feilrapport» åpner e-postappen med rapporten ferdig utfylt. Brukeren kan også trykke «Kopier i stedet» og sende teksten på en annen måte. Er rapporten for lang for e-postlenken, kopieres den, og brukeren limer den inn.
 
 ### Hva du gjør med en rapport
 
@@ -34,4 +33,4 @@ Brukeren ser rapporten før den sendes, og sender den selv.
 
 ## Svar fra butikker
 
-Endrer brukeren hva appen leste i et svar fra butikken, tar «Meld fra om feil» på vurderingen med både det appen leste først og selve svaret. Den lenken vises når `FEEDBACK_EMAIL` er satt. Slike rapporter behandles på samme måte, men legges i `tests/fixtures/replies/`.
+Endrer brukeren hva appen leste i et svar fra butikken, tar «Meld fra om feil» på vurderingen med både det appen leste først og selve svaret. Slike rapporter behandles på samme måte, men legges i `tests/fixtures/replies/`.
