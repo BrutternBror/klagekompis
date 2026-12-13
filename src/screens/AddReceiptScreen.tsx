@@ -15,7 +15,7 @@ import { ReceiptForm } from './receipt/ReceiptForm';
 type Step =
   | { kind: 'choose' }
   | { kind: 'reading'; label: string; progress: number }
-  | { kind: 'failed' }
+  | { kind: 'failed'; offline: boolean }
   | { kind: 'business'; reason: string; parsed: ParsedReceipt; image: Blob }
   | { kind: 'pick'; parsed: ParsedReceipt; image: Blob }
   | {
@@ -90,7 +90,7 @@ export function AddReceiptScreen() {
         continueWith(parsed, storedImage);
       }
     } catch {
-      if (current()) setStep({ kind: 'failed' });
+      if (current()) setStep({ kind: 'failed', offline: !navigator.onLine });
     }
   }
 
@@ -149,8 +149,9 @@ export function AddReceiptScreen() {
       {step.kind === 'failed' && (
         <div className="stack-lg">
           <p className="status status--error" role="alert">
-            Vi klarte ikke å lese bildet. Prøv et nytt bilde med godt lys, der hele kvitteringen er
-            med, eller legg inn kvitteringen selv.
+            {step.offline
+              ? 'Telefonen er uten nett. Første gang appen leser en kvittering, må den hente tekstgjenkjenningen (rundt 6 MB). Prøv igjen med nett, eller legg inn kvitteringen selv. Etterpå virker det også uten nett.'
+              : 'Vi klarte ikke å lese bildet. Prøv et nytt bilde med godt lys, der hele kvitteringen er med, eller legg inn kvitteringen selv.'}
           </p>
           <Choose onFile={handleFile} onManual={() => setStep(MANUAL)} />
         </div>

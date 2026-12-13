@@ -22,6 +22,9 @@ let workerPromise: Promise<Worker> | null = null;
 async function makeWorker(lang: 'nor' | 'eng'): Promise<Worker> {
   const worker = await createWorker(lang, 1, {
     workerPath: assetUrl('worker.min.js'),
+    // Start the worker from its real address, not a blob: address. Safari doesn't let the
+    // service worker answer requests from blob workers, so OCR would fail in flight mode.
+    workerBlobURL: false,
     corePath: assetUrl(''),
     langPath: assetUrl(''),
     gzip: true,

@@ -81,7 +81,11 @@ export function ReplyScreen() {
       read(ocr);
     } catch {
       if (myId !== readId.current) return;
-      setError('Vi klarte ikke å lese bildet. Prøv igjen, eller lim inn teksten.');
+      setError(
+        navigator.onLine
+          ? 'Vi klarte ikke å lese bildet. Prøv igjen, eller lim inn teksten.'
+          : 'Telefonen er uten nett, og tekstgjenkjenningen er ikke lastet ned ennå. Lim inn teksten, eller prøv igjen med nett.',
+      );
       setStep('input');
     }
   }
