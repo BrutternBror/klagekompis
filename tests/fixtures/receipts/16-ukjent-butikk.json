@@ -1,0 +1,11 @@
+{
+  "storeName": "Sportshuset Voss AS",
+  "storeOrgNumber": "974650754",
+  "purchaseDate": "2026-01-09",
+  "orderNumber": "2291",
+  "total": 3688,
+  "items": [
+    { "name": "langrennsski", "price": 3499 },
+    { "name": "skismøring", "price": 189 }
+  ]
+}

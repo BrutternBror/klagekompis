@@ -1,0 +1,12 @@
+{
+  "storeName": "H&M",
+  "storeOrgNumber": "911862522",
+  "purchaseDate": "2026-02-14",
+  "orderNumber": "0213-55-1209",
+  "total": 847,
+  "items": [
+    { "name": "t-skjorte", "price": 149 },
+    { "name": "jeans", "price": 399 },
+    { "name": "hettegenser", "price": 299 }
+  ]
+}

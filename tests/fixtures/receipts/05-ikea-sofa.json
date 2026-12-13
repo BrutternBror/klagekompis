@@ -1,0 +1,12 @@
+{
+  "storeName": "IKEA",
+  "storeOrgNumber": "996030822",
+  "purchaseDate": "2024-06-05",
+  "orderNumber": null,
+  "total": 9484,
+  "items": [
+    { "name": "kivik", "price": 7995 },
+    { "name": "poäng", "price": 1290 },
+    { "name": "lack", "price": 199 }
+  ]
+}

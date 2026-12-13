@@ -1,0 +1,4 @@
+# forventet: complaint_too_late
+Hei,
+Du kjøpte varen for over to år siden. Reklamasjonsfristen er utløpt, og vi kan dessverre ikke behandle saken.
+Mvh Elektrolageret

@@ -1,0 +1,12 @@
+{
+  "storeName": "XXL",
+  "storeOrgNumber": "946281948",
+  "purchaseDate": "2024-06-05",
+  "orderNumber": "10234567",
+  "total": 4747,
+  "items": [
+    { "name": "fjellsko", "price": 2499 },
+    { "name": "jakke", "price": 1999 },
+    { "name": "ullsokker", "price": 249 }
+  ]
+}

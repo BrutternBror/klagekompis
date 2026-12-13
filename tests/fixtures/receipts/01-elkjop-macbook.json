@@ -1,0 +1,11 @@
+{
+  "storeName": "Elkjøp",
+  "storeOrgNumber": "952601814",
+  "purchaseDate": "2025-08-15",
+  "orderNumber": "4471-2208",
+  "total": 15289,
+  "items": [
+    { "name": "macbook air", "price": 14990 },
+    { "name": "adapter", "price": 299 }
+  ]
+}

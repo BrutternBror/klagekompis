@@ -1,0 +1,11 @@
+{
+  "storeName": "Power",
+  "storeOrgNumber": "959083010",
+  "purchaseDate": "2023-11-28",
+  "orderNumber": "20231128-0412",
+  "total": 8989,
+  "items": [
+    { "name": "qled", "price": 8990 },
+    { "name": "hdmi kabel", "price": 199 }
+  ]
+}

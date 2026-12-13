@@ -1,0 +1,12 @@
+{
+  "storeName": "Kjell & Company",
+  "storeOrgNumber": "948757494",
+  "purchaseDate": "2025-11-02",
+  "orderNumber": "9912-4410",
+  "total": 597,
+  "items": [
+    { "name": "lader", "price": 249 },
+    { "name": "kabel", "price": 149 },
+    { "name": "deksel", "price": 199 }
+  ]
+}

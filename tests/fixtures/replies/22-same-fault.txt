@@ -1,0 +1,4 @@
+# forventet: repair_failed_again
+Hei,
+Vi ser at dette er tredje gang PC-en er inne med samme feil. Vi sender den til verkstedet på nytt.
+Mvh Datakroken

@@ -1,0 +1,12 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+
+# Copied from node_modules by scripts/copy-ocr-assets.mjs
+public/tesseract/*
+!public/tesseract/.gitkeep
+
+# Local Claude Code settings
+.claude/settings.local.json

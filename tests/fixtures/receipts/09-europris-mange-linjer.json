@@ -1,0 +1,12 @@
+{
+  "storeName": "Europris",
+  "storeOrgNumber": "978657974",
+  "purchaseDate": "2026-10-10",
+  "orderNumber": "3345",
+  "total": 495.8,
+  "items": [
+    { "name": "stearinlys", "price": 49.9 },
+    { "name": "kaffetrakter", "price": 399 },
+    { "name": "vaskemiddel", "price": 59.9 }
+  ]
+}

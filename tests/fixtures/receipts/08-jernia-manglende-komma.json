@@ -1,0 +1,12 @@
+{
+  "storeName": "Jernia",
+  "storeOrgNumber": "918190937",
+  "purchaseDate": "2025-09-12",
+  "orderNumber": "77120",
+  "total": 397.9,
+  "items": [
+    { "name": "hammer", "price": 249 },
+    { "name": "skrue", "price": 89 },
+    { "name": "malerkost", "price": 59.9 }
+  ]
+}

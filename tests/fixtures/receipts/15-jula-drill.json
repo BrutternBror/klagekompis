@@ -1,0 +1,11 @@
+{
+  "storeName": "Jula",
+  "storeOrgNumber": "914710499",
+  "purchaseDate": "2026-05-19",
+  "orderNumber": "1208877",
+  "total": 1497,
+  "items": [
+    { "name": "drill", "price": 1299 },
+    { "name": "bits", "price": 198 }
+  ]
+}

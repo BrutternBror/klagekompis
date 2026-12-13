@@ -1,0 +1,12 @@
+{
+  "storeName": "Biltema",
+  "storeOrgNumber": "954323196",
+  "purchaseDate": "2025-03-12",
+  "orderNumber": "556201",
+  "total": 497.9,
+  "items": [
+    { "name": "startkabel", "price": 299 },
+    { "name": "lyspære", "price": 129 },
+    { "name": "spylervæske", "price": 69.9 }
+  ]
+}

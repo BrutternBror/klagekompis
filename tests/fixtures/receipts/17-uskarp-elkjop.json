@@ -1,0 +1,11 @@
+{
+  "storeName": "Elkjøp",
+  "storeOrgNumber": "929170342",
+  "purchaseDate": "2025-09-21",
+  "orderNumber": "5512-0091",
+  "total": 13980,
+  "items": [
+    { "name": "phone 16", "price": 11990 },
+    { "name": "applecare", "price": 1990 }
+  ]
+}

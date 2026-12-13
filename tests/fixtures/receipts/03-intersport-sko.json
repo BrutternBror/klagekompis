@@ -1,0 +1,11 @@
+{
+  "storeName": "Intersport",
+  "storeOrgNumber": "966131861",
+  "purchaseDate": "2025-01-20",
+  "orderNumber": "88213",
+  "total": 1950,
+  "items": [
+    { "name": "pegasus", "price": 1799 },
+    { "name": "sokker", "price": 149 }
+  ]
+}

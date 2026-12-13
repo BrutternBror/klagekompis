@@ -1,0 +1,11 @@
+{
+  "storeName": "NetOnNet",
+  "storeOrgNumber": "955979710",
+  "purchaseDate": "2025-07-22",
+  "orderNumber": "3381920",
+  "total": 8738,
+  "items": [
+    { "name": "galaxy s24", "price": 8490 },
+    { "name": "skjermbeskytter", "price": 149 }
+  ]
+}
