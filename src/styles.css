@@ -885,53 +885,26 @@ a.text-button {
 
 /* Home: the value hero. */
 .hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 26px;
-  padding: 22px 22px 20px;
+  border-radius: 22px;
+  padding: 18px 20px;
   color: #ffffff;
-  background: linear-gradient(150deg, #2e4fdd 0%, #2340c8 45%, #172a92 100%);
-  box-shadow: 0 14px 34px rgba(35, 64, 200, 0.26);
+  background: linear-gradient(150deg, #2e4fdd 0%, #2340c8 55%, #1d36ad 100%);
+  box-shadow: 0 10px 24px rgba(35, 64, 200, 0.2);
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-.hero::after {
-  content: '';
-  position: absolute;
-  right: -60px;
-  top: -70px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 70%);
-  pointer-events: none;
+  gap: 2px;
 }
 .hero__label {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.8);
 }
 .hero__value {
   font-family: var(--font-heading);
-  font-size: 44px;
+  font-size: 36px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
-}
-.hero__chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-.hero__chip {
-  font-size: 13px;
-  font-weight: 600;
-  padding: 6px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
 }
 
 /* Phase 6: warnings, backup reminder and calendar buttons. */
@@ -948,28 +921,29 @@ a.text-button {
 .alerts-more {
   margin: 8px 4px 0;
 }
-.backup-reminder {
+.backup-row {
+  display: flex;
+  align-items: center;
+}
+.backup-row .group-row {
+  flex: 1;
+  min-width: 0;
+}
+.backup-row__later {
+  flex: none;
+  align-self: center;
+  padding: 0 16px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.home-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
-.backup-reminder__head {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-}
-.backup-reminder__head h3 {
-  margin: 0 0 4px;
-}
-.backup-reminder__head p {
-  margin: 0;
-}
-.backup-reminder__actions {
-  display: flex;
-  gap: 10px;
-}
-.backup-reminder__actions .btn {
-  flex: 1;
+.expired-list > summary {
+  color: var(--muted);
+  font-size: 14px;
 }
 .calendar-button {
   display: flex;

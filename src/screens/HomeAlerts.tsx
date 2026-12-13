@@ -4,16 +4,13 @@ import { updateSettings } from '../db/repo';
 import type { HomeAlert } from '../lib/alerts';
 import { formatDateNo } from '../lib/format';
 
-/** How many warnings we show before "og N til", so the home screen stays calm. */
-const MAX_SHOWN = 3;
+/** How many warnings we show, so the home screen stays calm. The list below shows the rest. */
+const MAX_SHOWN = 2;
 
 function alertText(a: HomeAlert): { title: string; sub: string } {
   if (a.kind === 'no_reply') {
     const store = a.storeName || 'Butikken';
-    return {
-      title: `${store} har ikke svart`,
-      sub: `${a.itemName} · send en påminnelse`,
-    };
+    return { title: `${store} har ikke svart`, sub: `${a.itemName} · send en påminnelse` };
   }
   const when =
     a.daysLeft === 0 ? 'i dag' : a.daysLeft === 1 ? 'i morgen' : `om ${a.daysLeft} dager`;
@@ -23,9 +20,12 @@ function alertText(a: HomeAlert): { title: string; sub: string } {
   };
 }
 
-/** Warnings at the top of the home screen (chapter 8). */
-export function HomeAlerts({ alerts }: { alerts: HomeAlert[] }) {
-  if (alerts.length === 0) return null;
+/**
+ * One card at the top of the home screen with what needs attention (chapters 7 and 8):
+ * deadlines less than 60 days away, complaints without a reply, and the backup reminder.
+ */
+export function HomeAlerts({ alerts, backupDue }: { alerts: HomeAlert[]; backupDue: boolean }) {
+  if (alerts.length === 0 && !backupDue) return null;
   const shown = alerts.slice(0, MAX_SHOWN);
   const more = alerts.length - shown.length;
   return (
@@ -52,44 +52,34 @@ export function HomeAlerts({ alerts }: { alerts: HomeAlert[] }) {
             </li>
           );
         })}
+        {backupDue && (
+          <li className="backup-row">
+            <Link to="/innstillinger" className="group-row">
+              <span className="tile-icon">
+                <ShieldIcon />
+              </span>
+              <span className="group-row__main">
+                <span className="group-row__title">Ta en sikkerhetskopi</span>
+                <span className="group-row__sub">Dataene ligger bare på denne telefonen</span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              className="text-button backup-row__later"
+              onClick={() =>
+                void updateSettings({ backupReminderSnoozedAt: new Date().toISOString() })
+              }
+            >
+              Ikke nå
+            </button>
+          </li>
+        )}
       </ul>
       {more > 0 && (
         <p className="small muted alerts-more">
-          Og {more} {more === 1 ? 'varsel' : 'varsler'} til i listen under.
+          {more} {more === 1 ? 'frist til' : 'frister til'} er merket i listen under.
         </p>
       )}
-    </section>
-  );
-}
-
-/** Reminder every 30 days to take a backup, since the data only lives on this phone. */
-export function BackupReminder() {
-  return (
-    <section className="card backup-reminder" aria-label="Sikkerhetskopi">
-      <div className="backup-reminder__head">
-        <span className="tile-icon">
-          <ShieldIcon />
-        </span>
-        <div>
-          <h3>Ta en sikkerhetskopi</h3>
-          <p className="small muted">
-            Kvitteringene dine ligger bare på denne telefonen. Slettes nettleserdataene, blir de
-            borte.
-          </p>
-        </div>
-      </div>
-      <div className="backup-reminder__actions">
-        <Link to="/innstillinger" className="btn btn--small">
-          Ta kopi nå
-        </Link>
-        <button
-          type="button"
-          className="btn btn--secondary btn--small"
-          onClick={() => void updateSettings({ backupReminderSnoozedAt: new Date().toISOString() })}
-        >
-          Ikke nå
-        </button>
-      </div>
     </section>
   );
 }

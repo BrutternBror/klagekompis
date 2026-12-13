@@ -14,7 +14,7 @@ import {
   type PurchaseView,
 } from '../db/hooks';
 import { backupReminderDue, homeAlerts } from '../lib/alerts';
-import { BackupReminder, HomeAlerts } from './HomeAlerts';
+import { HomeAlerts } from './HomeAlerts';
 import { deadlineState, formatNok, shortTimeLeft } from '../lib/format';
 
 function sortViews(views: PurchaseView[], today: Date): PurchaseView[] {
@@ -55,19 +55,22 @@ export function HomeScreen() {
       ) : (
         <>
           <Summary views={active} />
-          <HomeAlerts alerts={alerts} />
-          {showBackup && <BackupReminder />}
+          <HomeAlerts alerts={alerts} backupDue={showBackup} />
           {active.length > 0 && (
-            <>
+            <section className="home-section">
               <h2 className="section-title">Dine varer</h2>
               <ItemList views={active} today={today} />
-            </>
+            </section>
           )}
           {expired.length > 0 && (
-            <>
-              <h2 className="section-title">Fristen er ute</h2>
-              <ItemList views={expired} today={today} />
-            </>
+            <details className="disclosure expired-list">
+              <summary>
+                Fristen er ute ({expired.length} {expired.length === 1 ? 'vare' : 'varer'})
+              </summary>
+              <div className="disclosure__body">
+                <ItemList views={expired} today={today} />
+              </div>
+            </details>
           )}
         </>
       )}
@@ -99,21 +102,13 @@ function EmptyState() {
 
 function Summary({ views }: { views: PurchaseView[] }) {
   const value = views.reduce((sum, v) => sum + (v.purchase.price ?? 0), 0);
-  const open = views.filter((v) => v.purchase.status === 'complaint_open').length;
   return (
     <section className="hero" aria-label="Oversikt">
       <span className="hero__label">Du har klagerett på varer for</span>
       <span className="hero__value">{formatNok(value)}</span>
-      <div className="hero__chips">
-        <span className="hero__chip">
-          {views.length} {views.length === 1 ? 'vare' : 'varer'}
-        </span>
-        {open > 0 && (
-          <span className="hero__chip">
-            {open} {open === 1 ? 'klage' : 'klager'} sendt
-          </span>
-        )}
-      </div>
+      <span className="hero__label">
+        {views.length} {views.length === 1 ? 'vare' : 'varer'}
+      </span>
     </section>
   );
 }
